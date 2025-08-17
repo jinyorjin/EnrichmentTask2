@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SIT292 – Enrichment Task 2 | Computer Graphics (4.5)</title>
+
+    <!-- Google Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- MathJax -->
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [
+            ["$", "$"],
+            ["\\(", "\\)"],
+          ],
+          displayMath: [
+            ["$$", "$$"],
+            ["\\[", "\\]"],
+          ],
+          processEscapes: true,
+          processEnvironments: true,
+          packages: { "[+]": ["ams"] },
+        },
+        svg: { fontCache: "global" },
+      };
+    </script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
+    ></script>
+
+    <style>
+      /* theme + layout 그대로 유지 */
+      :root {
+        --bg-0: #f8fdf9;
+        --bg-1: #eff9f2;
+        --blob-1: #d9f5e6;
+        --blob-2: #e9fff5;
+        --ink: #1c2b22;
+        --muted: #5a6e63;
+        --accent: #3ba776;
+        --accent-deep: #2f8a63;
+        --accent-soft: #c8efd9;
+        --paper: #fff;
+      }
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: linear-gradient(160deg, var(--bg-0), var(--bg-1));
+        color: var(--ink);
+      }
+      .sheet {
+        background: #fff;
+        border: 1px solid var(--accent-soft);
+        border-radius: 20px;
+        box-shadow: 0 12px 30px rgba(47, 138, 99, 0.08);
+      }
+      h1,
+      h2,
+      h3 {
+        color: var(--accent-deep);
+      }
+      .toc {
+        background: #ffffffcc;
+        border: 1px solid var(--accent-soft);
+        border-radius: 18px;
+        padding: 1.1rem;
+      }
+      .callout {
+        border-left: 5px solid var(--accent);
+        background: #f2fbf6;
+        padding: 0.8rem 1rem;
+        border-radius: 12px;
+      }
+      .vs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .vs > div {
+        border: 1px dashed var(--accent-soft);
+        border-radius: 14px;
+      }
+      @media (max-width: 991px) {
+        .vs {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: static;
+        }
+      }
+      /* 수식 안정화 */
+      mjx-container[display="true"] {
+        display: block;
+        overflow-x: auto;
+        padding: 0.25rem 0;
+      }
+      @media print {
+        mjx-container[display="true"] {
+          overflow: visible !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-xxl">
+      <div class="row">
+        <!-- Sidebar -->
+        <aside class="col-lg-3 sidebar">
+          <div class="toc">
+            <span class="badge text-light" style="background: var(--accent)"
+              >Topic 4.5 · Computer Graphics</span
+            >
+            <ul class="mt-2">
+              <li><a href="#overview">Overview</a></li>
+              <li><a href="#goals">Learning Goals</a></li>
+              <li><a href="#prep">Coordinates & Homogeneous Form</a></li>
+              <li><a href="#2d3d">2D vs 3D Transformations</a></li>
+              <li><a href="#ex2d">Worked Example · 2D</a></li>
+              <li><a href="#ex3d">Worked Example · 3D</a></li>
+              <li><a href="#proj">Orthographic vs Perspective</a></li>
+              <li><a href="#pitfalls">Common Pitfalls</a></li>
+              <li><a href="#conclusion">Conclusion</a></li>
+              <li><a href="#refs">References</a></li>
+              <li><a href="#rubric">Rubric Checklist</a></li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="col-lg-9 content">
+          <!-- Cover -->
+          <section class="sheet p-4 mb-4" id="cover">
+            <h1>Applications of Linear Algebra to Computer Graphics</h1>
+            <p class="lead">
+              2D & 3D Transformations · Composition · Projections
+            </p>
+            <p class="sc">SIT292 – Enrichment Task 2 (Topic 4.5)</p>
+            <p>
+              <b>Eunjin Kim</b><br />Student ID: 223715707<br />Trimester: T2
+              2025
+            </p>
+          </section>
+<!-- Overview -->
+<section class="sheet p-4 mb-4" id="overview">
+  <h2>Overview</h2>
+  <p>
+    Linear algebra is the backbone of modern computer graphics. Every time we 
+    rotate a game character, zoom into a CAD drawing, or render a 3D scene in 
+    an animated movie, a sequence of linear transformations is taking place 
+    under the hood. These transformations reposition points across coordinate 
+    frames. Using matrices, we can perform translation, rotation, scaling, 
+    reflection, and projection in a unified and efficient manner.
+  </p>
+  <p>
+    Homogeneous coordinates play a crucial role because they allow translations 
+    and projections to be represented as matrix multiplications, unifying all 
+    transformations into the same algebraic framework. This makes it possible 
+    to <i>chain</i> multiple operations seamlessly.
+  </p>
+  <div class="callout">
+    <b>Core Principle:</b> In computer graphics pipelines, every geometric 
+    operation boils down to matrix multiplication. The <u>order</u> of 
+    multiplication is essential and directly affects the final image.
+  </div>
+</section>
+
+<!-- Prep -->
+<section class="sheet p-4 mb-4" id="prep">
+  <h2>Coordinates & Homogeneous Form</h2>
+  <p>
+    In standard 2D, a point is represented as $(x,y)$. However, in homogeneous 
+    coordinates we extend this to $(x,y,1)$. Similarly, in 3D we embed 
+    $(x,y,z)$ as $(x,y,z,1)$. This “extra” coordinate may look redundant, but 
+    it unlocks the ability to represent translations and projections as 
+    multiplications by 3×3 or 4×4 matrices.
+  </p>
+  <p>
+    For example, a 2D translation by $(t_x,t_y)$ is:
+  </p>
+  \[
+    T=\begin{bmatrix}1&0&t_x\\0&1&t_y\\0&0&1\end{bmatrix}
+  \]
+  <p>
+    which turns $(x,y,1)$ into $(x+t_x, y+t_y, 1)$. Without homogeneous form, 
+    translation would not fit into pure matrix algebra.
+  </p>
+</section>
+
+<!-- Worked Examples (2D) -->
+<section class="sheet p-4 mb-4" id="ex2d">
+  <h2>Worked Example · 2D</h2>
+  <p>
+    Triangle $P(0,0), Q(2,0), R(0,1)$. Apply three transformations in sequence:
+    <ol>
+      <li>Rotation $\theta=30^\circ$ about the origin</li>
+      <li>Scaling by $\text{diag}(2,0.5)$</li>
+      <li>Translation by $(3,1)$</li>
+    </ol>
+    Convention: column vectors, so $M = T \cdot S \cdot R$.
+  </p>
+  \[
+    R =
+    \begin{bmatrix}0.866&-0.5&0\\0.5&0.866&0\\0&0&1\end{bmatrix},\quad
+    S=\begin{bmatrix}2&0&0\\0&0.5&0\\0&0&1\end{bmatrix},\quad
+    T=\begin{bmatrix}1&0&3\\0&1&1\\0&0&1\end{bmatrix}
+  \]
+  \[
+    SR=\begin{bmatrix}1.732&-1&0\\0.25&0.433&0\\0&0&1\end{bmatrix},\quad
+    M=TSR=\begin{bmatrix}1.732&-1&3\\0.25&0.433&1\\0&0&1\end{bmatrix}
+  \]
+  <p>
+    Applying $M$ to the vertices gives:
+    $P'=(3,1)$, 
+    $Q'\approx(6.464,1.5)$, 
+    $R'\approx(2,1.433)$.
+  </p>
+  <p>
+    Notice how the triangle is rotated, squeezed vertically, stretched 
+    horizontally, and finally shifted. This sequence shows how compactly 
+    matrix algebra encodes complex transformations.
+  </p>
+</section>
+
+<!-- Worked Examples (3D) -->
+<section class="sheet p-4 mb-4" id="ex3d">
+  <h2>Worked Example · 3D</h2>
+  <p>
+    Point $A(1,0,2)$. Apply:
+    <ol>
+      <li>Rotation about $z$ axis by $45^\circ$</li>
+      <li>Translation by $(1,2,3)$</li>
+    </ol>
+    With $\cos45^\circ=\sin45^\circ=0.7071$:
+  </p>
+  \[
+    R_z=\begin{bmatrix}0.7071&-0.7071&0&0\\0.7071&0.7071&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix},\quad
+    T=\begin{bmatrix}1&0&0&1\\0&1&0&2\\0&0&1&3\\0&0&0&1\end{bmatrix}
+  \]
+  \[
+    M=TR_z=\begin{bmatrix}0.7071&-0.7071&0&1\\0.7071&0.7071&0&2\\0&0&1&3\\0&0&0&1\end{bmatrix}
+  \]
+  <p>
+    Result: $A'=(1.7071,\,2.7071,\,5,\,1)$.
+  </p>
+  <p>
+    In practice, the same pipeline applies to entire objects. For example, a 
+    cube’s 8 vertices can all be transformed with the same matrix $M$, keeping 
+    faces rigid and proportions consistent.
+  </p>
+</section>
+
+<!-- Projections -->
+<section class="sheet p-4 mb-4" id="proj">
+  <h2>Orthographic vs Perspective</h2>
+  <div class="vs">
+    <div>
+      <b>Orthographic</b><br />
+      \[
+      P_{ortho}=\begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&0&0\\0&0&0&1\end{bmatrix}
+      \]<br />
+      $(x,y,z,1)\mapsto(x,y,0,1)$
+      <p class="mt-2 small">
+        Used in CAD, engineering drawings, and architecture where 
+        measurements must remain accurate regardless of depth.
+      </p>
+    </div>
+    <div>
+      <b>Perspective</b><br />
+      \[
+      P_{persp}=\begin{bmatrix}f&0&0&0\\0&f&0&0\\0&0&1&0\\0&0&1&0\end{bmatrix}
+      \]<br />
+      $(x',y')=(fx/z, fy/z)$
+      <p class="mt-2 small">
+        Used in video games, VR, and film rendering to mimic how human eyes 
+        perceive depth.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Pitfalls -->
+<section class="sheet p-4 mb-4" id="pitfalls">
+  <h2>Common Pitfalls</h2>
+  <ul>
+    <li>Forgetting order: $TSR \neq RTS$. Always check multiplication sequence.</li>
+    <li>Mixing row-major vs column-major convention. (OpenGL vs DirectX differ!)</li>
+    <li>Forgetting to divide by $w$ after perspective projection.</li>
+    <li>Using degrees instead of radians in code (a very common bug!).</li>
+    <li>Floating-point rounding can distort results; normalize vectors if needed.</li>
+  </ul>
+</section>
+
+<!-- Conclusion -->
+<section class="sheet p-4 mb-4" id="conclusion">
+  <h2>Conclusion</h2>
+  <p>
+    Through these examples, it becomes clear that matrix algebra is not just 
+    abstract math but a practical tool for real-world graphics. Homogeneous 
+    coordinates unify different transformations, making pipelines elegant and 
+    efficient. Projections bridge the 3D world to 2D screens, each serving 
+    different visualization goals.
+  </p>
+  <p>
+    Personally, I found it interesting how small numerical matrices could 
+    describe such large visual changes. This reinforces why linear algebra is 
+    a foundation not just in theory, but in computer graphics practice.
+  </p>
+</section>
+
+          <!-- Rubric -->
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
